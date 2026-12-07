@@ -1798,7 +1798,11 @@ func signedInt(k reflect.Kind) bool {
 func walk(m *Model, t reflect.Type, offset uintptr, prefix, columnPrefix, jsonPrefix string) error {
 	for sf := range t.Fields() {
 		tag, tagErr := parseTag(sf.Tag.Get("ant"), sf.Name)
-		if !sf.IsExported() || tag.skip {
+
+		// An embedded struct promotes its exported fields even when its own type
+		// is unexported, so they are mapped as encoding/json maps them (#388).
+		promotes := sf.Anonymous && sf.Type.Kind() == reflect.Struct && !IsValue(sf.Type)
+		if !sf.IsExported() && !promotes || tag.skip {
 			continue
 		}
 
