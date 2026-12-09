@@ -23,4 +23,4 @@ Go promotes the exported fields of such a struct, and `encoding/json` maps them,
 
 Refusing the model at `Open` with `ErrBadSchema`, the other way to end the silence, was rejected: it would make users export a type only for ant, where Go and `encoding/json` already accept it.
 
-An unexported embedded pointer to a struct is still not mapped. Decision 87 refuses an embedded pointer for the reason that applies here too: ant would need a rule for when its columns being NULL mean a nil pointer.
+An unexported embedded pointer to a struct is refused with `ErrBadSchema`, as an exported one is, rather than skipped. Decision 87 refuses an embedded pointer for the reason that applies here too: ant would need a rule for when its columns being NULL mean a nil pointer.

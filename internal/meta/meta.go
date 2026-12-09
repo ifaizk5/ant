@@ -1801,7 +1801,11 @@ func walk(m *Model, t reflect.Type, offset uintptr, prefix, columnPrefix, jsonPr
 
 		// An embedded struct promotes its exported fields even when its own type
 		// is unexported, so they are mapped as encoding/json maps them (#388).
-		promotes := sf.Anonymous && sf.Type.Kind() == reflect.Struct && !IsValue(sf.Type)
+		// An embedded pointer to one is not skipped either, so fieldError refuses
+		// it as it does an exported one.
+		promotes := sf.Anonymous &&
+			(sf.Type.Kind() == reflect.Struct && !IsValue(sf.Type) ||
+				sf.Type.Kind() == reflect.Pointer && isModel(sf.Type.Elem()))
 		if !sf.IsExported() && !promotes || tag.skip {
 			continue
 		}
