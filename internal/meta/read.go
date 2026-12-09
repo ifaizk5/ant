@@ -48,8 +48,8 @@ func (f *Field) DriverOnly() bool { return f.driverOnly }
 //     its nanoseconds, as AVG of an interval column gives one;
 //   - a map with string keys, from JSON, its numbers in interfaces as
 //     json.Number, as ant.JSON reads them;
-//   - a named bool and a pointer to one, from the int64 MySQL, MariaDB and
-//     SQLite return for a boolean column.
+//   - a named bool, a pointer to one and sql.Null of one, from the int64 MySQL,
+//     MariaDB and SQLite return for a boolean column.
 func ReaderFor(t reflect.Type) func(unsafe.Pointer) any {
 	if read, ok := readers[t]; ok {
 		return read
@@ -66,9 +66,18 @@ func ReaderFor(t reflect.Type) func(unsafe.Pointer) any {
 		return func(p unsafe.Pointer) any { return (*bool)(p) }
 	case t.Kind() == reflect.Pointer && namedBool(t.Elem()):
 		return func(p unsafe.Pointer) any { return (**bool)(p) }
+	case nullOfNamedBool(t):
+		return func(p unsafe.Pointer) any { return (*sql.Null[bool])(p) }
 	}
 
 	return nil
+}
+
+// nullOfNamedBool reports whether t is sql.Null of a named bool, which is laid
+// out as an sql.Null[bool].
+func nullOfNamedBool(t reflect.Type) bool {
+	return t.PkgPath() == "database/sql" && strings.HasPrefix(t.Name(), "Null[") &&
+		namedBool(t.Field(0).Type)
 }
 
 // namedBool reports whether t is a named bool, such as type Active bool. It is
