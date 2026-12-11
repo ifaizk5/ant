@@ -72,6 +72,7 @@ func TestConformanceNamedBoolReads(t *testing.T) {
 			Paused: &paused,
 			Seen:   sql.Null[NamedBoolFlag]{V: true, Valid: true},
 		}
+
 		bob := NamedBoolRow{ID: 2, Name: "bob"}
 
 		for _, row := range []NamedBoolRow{ann, bob} {
@@ -101,7 +102,11 @@ func TestConformanceNamedBoolReads(t *testing.T) {
 		require.NoError(t, err)
 		require.Equal(t, []NamedBoolFlag{true}, active)
 
-		seen, err := ant.Pluck(ctx, db.NamedBoolRows.OrderBy(&NamedBoolRows.ID), &NamedBoolRows.Seen)
+		seen, err := ant.Pluck(
+			ctx,
+			db.NamedBoolRows.OrderBy(&NamedBoolRows.ID),
+			&NamedBoolRows.Seen,
+		)
 		require.NoError(t, err)
 		require.Equal(t, []sql.Null[NamedBoolFlag]{{V: true, Valid: true}, {}}, seen)
 
