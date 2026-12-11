@@ -81,6 +81,7 @@ func TestConformanceUnexportedEmbeddedStructIsMapped(t *testing.T) {
 
 		tracked.CreatedBy = "cat"
 		tracked.UpdatedBy = "dan"
+
 		require.NoError(t, s.SaveChanges(ctx))
 
 		got, err = db.Documents.Find(ctx, int64(1))

@@ -1806,6 +1806,7 @@ func walk(m *Model, t reflect.Type, offset uintptr, prefix, columnPrefix, jsonPr
 		promotes := sf.Anonymous &&
 			(sf.Type.Kind() == reflect.Struct && !IsValue(sf.Type) ||
 				sf.Type.Kind() == reflect.Pointer && isModel(sf.Type.Elem()))
+
 		if !sf.IsExported() && !promotes || tag.skip {
 			continue
 		}
